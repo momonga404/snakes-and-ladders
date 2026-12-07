@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sky Island Snakes &amp; Ladders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sky Backdrop Decorations -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+    <svg class="mountains-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#7AD1F6" opacity="0.55" d="M0,260 L140,150 L270,225 L430,110 L590,235 L760,130 L940,240 L1120,105 L1280,210 L1440,145 L1440,320 L0,320 Z" />
+      <path fill="#62C2EE" opacity="0.65" d="M0,290 L110,205 L240,265 L390,175 L540,275 L710,185 L860,265 L1020,165 L1200,260 L1340,190 L1440,245 L1440,320 L0,320 Z" />
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="brand-emblem" aria-hidden="true">
+          <span class="emblem-ladder"></span>
+          <span class="emblem-crown">★</span>
+        </div>
+        <div>
+          <h1 class="game-title">Sky Island Snakes &amp; Ladders</h1>
+          <p class="game-subtitle">Roll the die, climb the wooden ladders &amp; dodge sky serpents to reach Tile 100!</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-sound" class="wood-btn wood-btn-sm" type="button" title="Toggle Sound Effects" aria-pressed="true">
+          <span id="sound-icon">🔊</span>
+          <span class="btn-label">Sound</span>
+        </button>
+        <button id="btn-rules" class="wood-btn wood-btn-sm" type="button">
+          <span>📜</span>
+          <span class="btn-label">Rules</span>
+        </button>
+        <button id="btn-new-game" class="wood-btn wood-btn-sm wood-btn-accent" type="button">
+          <span>🏝️</span>
+          <span class="btn-label">New Game</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Arena -->
+    <main class="arena">
+      <!-- Board Panel -->
+      <section class="board-stage" aria-label="Snakes and Ladders Floating Island Board">
+        <div class="board-frame">
+          <svg id="game-board-svg" class="board-svg" viewBox="0 0 1000 1020" role="img" aria-label="100-tile floating island board with wooden ladders and serpents">
+            <!-- Layers rendered dynamically by game.js -->
+            <defs>
+              <linearGradient id="grassTopGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9BE834" />
+                <stop offset="55%" stop-color="#6CCB1B" />
+                <stop offset="100%" stop-color="#4B9E10" />
+              </linearGradient>
+              <linearGradient id="earthGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7B4322" />
+                <stop offset="55%" stop-color="#582C14" />
+                <stop offset="100%" stop-color="#3E1D0B" />
+              </linearGradient>
+              <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#D48938" />
+                <stop offset="50%" stop-color="#BA7024" />
+                <stop offset="100%" stop-color="#935115" />
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFE66D" />
+                <stop offset="50%" stop-color="#FFC125" />
+                <stop offset="100%" stop-color="#D98B07" />
+              </linearGradient>
+              <filter id="islandShadow" x="-8%" y="-8%" width="116%" height="125%">
+                <feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#1E6B94" flood-opacity="0.28" />
+              </filter>
+              <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+                <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#1A3A4F" flood-opacity="0.32" />
+              </filter>
+            </defs>
+            <g id="layer-backdrop-props"></g>
+            <g id="layer-islands"></g>
+            <g id="layer-bridges"></g>
+            <g id="layer-tiles"></g>
+            <g id="layer-ladders"></g>
+            <g id="layer-snakes"></g>
+            <g id="layer-tile-labels"></g>
+            <g id="layer-decor"></g>
+            <g id="layer-highlight"></g>
+            <g id="layer-tokens"></g>
+          </svg>
+
+          <!-- Floating event toast inside board -->
+          <div id="board-toast" class="board-toast" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Right Control & HUD Panel -->
+      <aside class="hud-panel">
+        <!-- Current Turn & Die Roller Card -->
+        <section class="wood-card dice-card" aria-label="Dice Controls">
+          <div class="turn-banner" id="turn-banner">
+            <span class="turn-dot" id="turn-dot"></span>
+            <div class="turn-text">
+              <span class="turn-kicker">Current Turn</span>
+              <strong id="turn-player-name">Ruby Explorer</strong>
+            </div>
+            <span class="turn-tile-pill" id="turn-tile-pill">Tile 1</span>
+          </div>
+
+          <div class="dice-stage">
+            <div class="dice-pedestal">
+              <div class="die-shadow" id="die-shadow"></div>
+              <div class="die-scene">
+                <div class="die-cube show-1" id="die-cube" role="img" aria-label="Die showing 1">
+                  <!-- Face 1 -->
+                  <div class="die-face face-1">
+                    <span class="pip center"></span>
+                  </div>
+                  <!-- Face 2 -->
+                  <div class="die-face face-2">
+                    <span class="pip top-left"></span>
+                    <span class="pip bottom-right"></span>
+                  </div>
+                  <!-- Face 3 -->
+                  <div class="die-face face-3">
+                    <span class="pip top-left"></span>
+                    <span class="pip center"></span>
+                    <span class="pip bottom-right"></span>
+                  </div>
+                  <!-- Face 4 -->
+                  <div class="die-face face-4">
+                    <span class="pip top-left"></span>
+                    <span class="pip top-right"></span>
+                    <span class="pip bottom-left"></span>
+                    <span class="pip bottom-right"></span>
+                  </div>
+                  <!-- Face 5 -->
+                  <div class="die-face face-5">
+                    <span class="pip top-left"></span>
+                    <span class="pip top-right"></span>
+                    <span class="pip center"></span>
+                    <span class="pip bottom-left"></span>
+                    <span class="pip bottom-right"></span>
+                  </div>
+                  <!-- Face 6 -->
+                  <div class="die-face face-6">
+                    <span class="pip top-left"></span>
+                    <span class="pip top-right"></span>
+                    <span class="pip mid-left"></span>
+                    <span class="pip mid-right"></span>
+                    <span class="pip bottom-left"></span>
+                    <span class="pip bottom-right"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dice-status">
+              <div id="roll-result-badge" class="roll-result-badge">Ready to Roll!</div>
+              <button id="btn-roll" class="roll-btn" type="button">
+                <span class="roll-btn-shine"></span>
+                <span class="roll-btn-text">🎲 ROLL DIE</span>
+                <span class="roll-btn-hint">Space / Click</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Explorers Roster Card -->
+        <section class="wood-card roster-card" aria-label="Players">
+          <div class="card-header">
+            <h2>Explorers</h2>
+            <span class="goal-chip">🏆 Goal: 100</span>
+          </div>
+          <ul id="player-list" class="player-list"></ul>
+        </section>
+
+        <!-- Adventure Log Card -->
+        <section class="wood-card log-card" aria-label="Adventure Log">
+          <div class="card-header">
+            <h2>Adventure Log</h2>
+            <span id="turn-counter" class="turn-counter">Turn 1</span>
+          </div>
+          <ul id="adventure-log" class="adventure-log" aria-live="polite"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Setup / New Game Modal -->
+  <div id="setup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="setup-title" hidden>
+    <div class="modal-card">
+      <div class="modal-grass-cap"></div>
+      <h2 id="setup-title">New Sky Island Expedition</h2>
+      <p class="modal-desc">Choose your explorers and rules before setting out across the floating islands.</p>
+
+      <div class="setup-section">
+        <label class="setup-label">Game Mode</label>
+        <div class="mode-grid" id="mode-grid">
+          <button type="button" class="mode-pill active" data-mode="cpu">🤖 1P vs Sky Bot</button>
+          <button type="button" class="mode-pill" data-mode="2p">👥 2 Players</button>
+          <button type="button" class="mode-pill" data-mode="3p">👥 3 Players</button>
+          <button type="button" class="mode-pill" data-mode="4p">👥 4 Players</button>
+        </div>
+      </div>
+
+      <div class="setup-section">
+        <label class="setup-label">House Rules</label>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <input type="checkbox" id="opt-bonus-six" checked />
+            <span><strong>Bonus Roll on 6</strong> — Roll a 6 to earn another turn</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="opt-exact-finish" checked />
+            <span><strong>Exact Roll to 100</strong> — Must land directly on 100 to open the chest</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-cancel-setup" class="wood-btn" type="button">Resume Current</button>
+        <button id="btn-start-match" class="roll-btn modal-start-btn" type="button">🚀 Start Expedition</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-title" hidden>
+    <div class="modal-card">
+      <div class="modal-grass-cap"></div>
+      <h2 id="rules-title">Expedition Guide</h2>
+      <ul class="rules-list">
+        <li><span>🎲</span><div><strong>Roll to Move:</strong> Click <em>Roll Die</em> or press <kbd>Space</kbd> to hop forward 1–6 tiles along the serpentine floating islands.</div></li>
+        <li><span>🪜</span><div><strong>Wooden Ladders:</strong> Land at the bottom rung of a ladder to climb straight up to a higher island!</div></li>
+        <li><span>🐍</span><div><strong>Sky Serpents:</strong> Land on a serpent's head and you'll slide down to its tail on a lower island.</div></li>
+        <li><span>🪙</span><div><strong>Bonus Coins:</strong> Grab golden coins on milestone tiles and ladder climbs as you race to Tile 100.</div></li>
+        <li><span>🏆</span><div><strong>Victory:</strong> First explorer to reach <strong>Tile 100</strong> unlocks the Golden Treasure Chest!</div></li>
+      </ul>
+      <div class="modal-actions">
+        <button id="btn-close-rules" class="roll-btn modal-start-btn" type="button">Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Overlay Modal -->
+  <div id="victory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
+    <div class="modal-card victory-card">
+      <div class="modal-grass-cap"></div>
+      <div class="victory-chest" aria-hidden="true">🏆</div>
+      <h2 id="victory-title">Treasure Unlocked!</h2>
+      <p id="victory-summary" class="modal-desc"></p>
+      <div id="victory-stats" class="victory-stats"></div>
+      <div class="modal-actions">
+        <button id="btn-play-again" class="roll-btn modal-start-btn" type="button">🎲 Play Again</button>
+        <button id="btn-change-mode" class="wood-btn" type="button">Change Players</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
